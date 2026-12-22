@@ -495,6 +495,30 @@ a {
     resize: vertical;
 }
 
+.contact-form .btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.form-trap {
+    position: absolute;
+    left: -9999px;
+}
+
+.form-success,
+.form-error {
+    margin-top: 16px;
+    font-weight: 700;
+}
+
+.form-success {
+    color: #1d6b34;
+}
+
+.form-error {
+    color: var(--red-dark);
+}
+
 /* --- Pie de página --- */
 footer {
     padding: 28px 0;

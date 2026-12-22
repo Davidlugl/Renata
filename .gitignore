@@ -1,0 +1,5 @@
+# Claves: nunca subirlas
+.env*
+client_secret*.json
+
+.vercel

@@ -901,7 +901,14 @@
                     <input id="celular" name="celular" type="tel" autocomplete="tel" required>
                     <label for="mensaje">Tu Mensaje</label>
                     <textarea id="mensaje" name="mensaje" rows="5" required></textarea>
+                    <div class="form-trap" aria-hidden="true">
+                        <input name="website" type="text" tabindex="-1" autocomplete="off">
+                    </div>
                     <button type="submit" class="btn btn-primary">Enviar Mensaje</button>
+                    <div role="status">
+                        <p class="form-success" hidden>¡Gracias! Recibimos tu mensaje y te responderemos pronto.</p>
+                        <p class="form-error" hidden>No pudimos enviar tu mensaje. Revisa tus datos o <a href="https://wa.me/573123101496" target="_blank" rel="noopener">envíalo por WhatsApp</a></p>
+                    </div>
                 </form>
             </div>
         </section>

@@ -1,4 +1,4 @@
-// Número de WhatsApp que recibe el formulario de contacto.
+// Número de WhatsApp que se ofrece si el correo del formulario falla.
 // Formato internacional, solo dígitos. Ejemplo: '573001234567'
 const WHATSAPP_NUMBER = '573123101496';
 
@@ -179,7 +179,10 @@ const EN = {
     'Tu Email': 'Your Email',
     'Tu número celular': 'Your Phone Number',
     'Tu Mensaje': 'Your Message',
-    'Enviar Mensaje': 'Send Message'
+    'Enviar Mensaje': 'Send Message',
+    '¡Gracias! Recibimos tu mensaje y te responderemos pronto.': 'Thank you! We received your message and will reply soon.',
+    'No pudimos enviar tu mensaje. Revisa tus datos o': 'We could not send your message. Check your details or',
+    'envíalo por WhatsApp': 'send it on WhatsApp'
 };
 
 // Los horarios se traducen por partes: "Lun a Jue 11:30 AM..." -> "Mon to Thu 11:30 AM..."
@@ -281,17 +284,40 @@ function setupCategoryBar() {
 function setupContactForm() {
     const form = document.querySelector('.contact-form');
 
-    form.addEventListener('submit', e => {
+    const button = form.querySelector('button[type="submit"]');
+    const success = form.querySelector('.form-success');
+    const failure = form.querySelector('.form-error');
+
+    form.addEventListener('submit', async e => {
         e.preventDefault();
 
-        const data = new FormData(form);
-        const text = [
-            `Hola, soy ${data.get('nombre')}.`,
-            data.get('mensaje'),
-            `Email: ${data.get('email')}`,
-            `Celular: ${data.get('celular')}`
-        ].join('\n');
-        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+        const data = Object.fromEntries(new FormData(form));
+        success.hidden = true;
+        failure.hidden = true;
+        button.disabled = true;
+
+        try {
+            const response = await fetch('/api/contact', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            if (!response.ok) throw new Error(`Error ${response.status}`);
+            form.reset();
+            success.hidden = false;
+        } catch {
+            // El mensaje queda en el formulario y se ofrece enviarlo por WhatsApp
+            const text = [
+                `Hola, soy ${data.nombre}.`,
+                data.mensaje,
+                `Email: ${data.email}`,
+                `Celular: ${data.celular}`
+            ].join('\n');
+            failure.querySelector('a').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+            failure.hidden = false;
+        } finally {
+            button.disabled = false;
+        }
     });
 }
 
